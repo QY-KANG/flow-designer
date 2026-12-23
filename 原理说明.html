@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>升级说明 · 从成熟项目迁移了什么</title>
+<style>
+  :root{--bg:#0f1115;--panel:#171a21;--line:#2a2f3a;--txt:#e6e9ef;--muted:#8b93a3;--accent:#5b8cff;--accent2:#38c9a0;--warn:#ffb020;--purple:#b06bff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt);line-height:1.7;padding:0 0 60px}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  header{background:linear-gradient(135deg,#1b2a4a,#16453b);padding:44px 20px 38px;border-bottom:1px solid var(--line)}
+  header .wrap{text-align:center}
+  header h1{font-size:28px;margin-bottom:10px}
+  header p{color:#b8c2d6;font-size:15px;max-width:640px;margin:0 auto}
+  header .tag{display:inline-block;background:rgba(91,140,255,.2);color:#8fb0ff;border:1px solid rgba(91,140,255,.4);padding:4px 12px;border-radius:20px;font-size:12px;margin-bottom:16px}
+  section{margin-top:38px}
+  h2{font-size:20px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+  h2 .n{background:var(--accent);color:#fff;width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+  .lead{color:var(--muted);font-size:14px;margin-bottom:18px}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:12px;overflow:hidden;font-size:13px}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--panel);color:var(--accent2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--txt)}
+  .pill{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:600}
+  .p-blue{background:rgba(91,140,255,.18);color:#8fb0ff}
+  .p-green{background:rgba(56,201,160,.18);color:#5ce0b8}
+  .p-warn{background:rgba(255,176,32,.18);color:#ffca66}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px}
+  .card h3{font-size:16px;margin-bottom:10px;color:var(--accent2)}
+  .card p{color:#c3cbd9;font-size:14px;margin-bottom:10px}
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0;font-size:13px}
+  .flow .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--txt)}
+  .flow .box.hl{border-color:var(--accent);background:rgba(91,140,255,.12)}
+  .flow .arrow{color:var(--accent2);font-size:18px}
+  .quote{background:rgba(255,176,32,.08);border-left:3px solid var(--warn);padding:12px 16px;border-radius:0 8px 8px 0;color:#e8d5a8;font-size:14px;margin:12px 0}
+  .analogy{background:linear-gradient(135deg,rgba(176,107,255,.1),rgba(91,140,255,.08));border:1px solid rgba(176,107,255,.25);border-radius:12px;padding:16px 18px;margin:14px 0;font-size:14px;color:#d9d0ee}
+  .analogy b{color:var(--purple)}
+  code{background:#0a0c10;color:#7fe3c0;padding:2px 6px;border-radius:5px;font-size:12px;font-family:ui-monospace,monospace}
+  ul.clean{list-style:none;padding-left:0}
+  ul.clean li{padding:8px 0 8px 26px;position:relative;color:#c3cbd9;font-size:14px;border-bottom:1px solid rgba(42,47,58,.6)}
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean li:before{content:"✓";position:absolute;left:2px;color:var(--accent2);font-weight:700}
+  .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}
+  @media(max-width:640px){header h1{font-size:22px}table{font-size:12px}th,td{padding:9px 8px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="tag">升级说明 · v1.2</div>
+  <h1>把成熟项目的核心，搬进我们自己的工具</h1>
+  <p>参考 tmagic-editor 等低代码框架，迁移了 3 个最核心的机制。这页讲清楚：参考了什么、改了哪里、需求清单，以及这些工具到底是怎么运作的（大白话版）。</p>
+</div></header>
+
+<div class="wrap">
+
+<section>
+  <h2><span class="n">1</span>参考了谁，搬了什么</h2>
+  <p class="lead">没有照搬源码（那是一整套 Vue3 工程），而是把最值钱的"设计思想"用轻量方式实现进来。</p>
+  <table>
+    <tr><th>成熟项目</th><th>它的核心能力</th><th>我们搬过来的东西</th><th>状态</th></tr>
+    <tr><td><b>tmagic-editor</b><br><span style="color:var(--muted);font-size:11px">腾讯</span></td><td>页面 = 一份 JSON 数据（DSL）；组件树 + 事件编排</td><td>标准 DSL 数据协议 + 事件-动作编排</td><td><span class="pill p-green">已迁移</span></td></tr>
+    <tr><td><b>LowCodeEngine</b><br><span style="color:var(--muted);font-size:11px">阿里</span></td><td>属性面板由配置描述自动生成（schema 驱动）</td><td>ACTION_SCHEMA 驱动的动作表单</td><td><span class="pill p-green">已迁移</span></td></tr>
+    <tr><td><b>LogicFlow / React Flow</b></td><td>编辑器与运行时分离；一份数据多处渲染</td><td>统一运行时 execAction（预览与出码共用）</td><td><span class="pill p-green">已迁移</span></td></tr>
+    <tr><td>n8n / Node-RED</td><td>节点连线 + 条件判断 + 动作按顺序执行</td><td>多动作顺序执行 + 条件分支 + 状态变量</td><td><span class="pill p-blue">借鉴思想</span></td></tr>
+    <tr><td>tmagic / 墨刀等</td><td>一个项目多页面，页面间可跳转</td><td>多页面管理 + 跳转页面动作</td><td><span class="pill p-green">已迁移</span></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">2</span>改了哪些地方（前后对比）</h2>
+  <p class="lead">从"一个按钮只能干一件事"升级为"一个组件能编排一串交互"。</p>
+  <table>
+    <tr><th>功能点</th><th>升级前</th><th>升级后</th></tr>
+    <tr><td><b>行为配置</b></td><td>每个模块只有 1 个行为（弹窗 / 跳转 / 提示 二选一）</td><td>一个模块可绑定<b>多个事件</b>（点击/双击/悬停/加载），每个事件下可挂<b>多个动作</b>按顺序执行</td></tr>
+    <tr><td><b>动作类型</b></td><td>5 种</td><td>7 种（新增"高亮模块""延时等待"，可做出"先弹窗→等1秒→再提示"的连续效果）</td></tr>
+    <tr><td><b>属性表单</b></td><td>写死在代码里的 switch 判断</td><td>由 <code>ACTION_SCHEMA</code> 自动生成，加新动作只改一处配置</td></tr>
+    <tr><td><b>数据协议</b></td><td>只有本地保存，格式是 {nodes, links}</td><td>标准 DSL：{version, meta, components, relations}，可<b>导出/导入 JSON 文件</b>，兼容旧格式</td></tr>
+    <tr><td><b>运行时</b></td><td>预览和出码各写一套动作逻辑</td><td>统一执行器，预览与生成的代码共用同一套动作语义，所见即所得</td></tr>
+    <tr><td><b>工具按钮</b></td><td>保存 / 载入</td><td>新增 <b>导出 ⬇ / 导入 ⬆</b>，设计文件可发给别人继续编辑</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">3</span>大白话：这些工具到底怎么做的</h2>
+  <p class="lead">抛开术语，用做菜打比方。</p>
+
+  <div class="card">
+    <h3>核心想法：把"设计"变成一张"清单"</h3>
+    <p>所有低代码工具（Figma、tmagic、我们这个）本质都做同一件事：</p>
+    <div class="flow">
+      <div class="box hl">你在界面上拖拖拽拽</div>
+      <span class="arrow">→</span>
+      <div class="box hl">背后自动生成一份数据清单</div>
+      <span class="arrow">→</span>
+      <div class="box hl">预览/出码都照着这份清单干活</div>
+    </div>
+    <div class="analogy">
+      <b>打个比方：</b>你不是在"画画"，而是在写<b>一份菜谱</b>。画布上的方框是"食材"，事件编排是"做法步骤"（先放油→再炒→最后加盐）。真正干活的时候（预览/生成代码），就是照着这份菜谱一步一步做。<b>编辑器和成品之间隔着的，就是这份清单</b>——行业里叫它 DSL。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>机制一：DSL（那张清单）</h3>
+    <p>它就是一个 JSON 文件，记录了"有哪些组件、每个组件长什么样、绑定了什么事件"。因为你手里有这份清单，所以能：导出成文件发给别人、导入别人的设计、把它翻译成任何平台的代码（网页/安卓/桌面）。</p>
+    <div class="quote">一句话：数据抓在手里，想渲染成什么样、想生成什么代码，都行。这就是所有低代码平台的地基。</div>
+  </div>
+
+  <div class="card">
+    <h3>机制二：事件-动作编排（模拟真人的关键）</h3>
+    <p>以前：一个按钮 = 一个动作。现在拆成两层——<b>什么时候触发（事件）</b> + <b>触发后做什么（动作）</b>。</p>
+    <div class="flow">
+      <div class="box">事件：点击时</div>
+      <span class="arrow">→</span>
+      <div class="box hl">动作1：弹窗</div>
+      <span class="arrow">→</span>
+      <div class="box hl">动作2：等1秒</div>
+      <span class="arrow">→</span>
+      <div class="box hl">动作3：提示</div>
+    </div>
+    <p>这就是 n8n 那种自动化工具的原理：把操作拆成一小步一小步，串成一条链。你配置的是"逻辑"，运行时负责按顺序执行——这就是你说的"模仿真人操作"。</p>
+  </div>
+
+  <div class="card">
+    <h3>机制三：schema 驱动（少写重复代码）</h3>
+    <p>以前加一种新动作，要去属性面板、预览、出码三个地方各改一遍代码。现在用一份 <code>ACTION_SCHEMA</code> 表格描述"这种动作有哪些参数"，属性面板照着它自动生成表单。</p>
+    <div class="quote">好处：以后想加"发送邮件""播放音乐"这类新动作，只在一个地方加一行配置，界面和执行都自动跟上。这是成熟框架能长很大还不乱的秘密。</div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>整理出来的需求 / 作业清单</h2>
+  <p class="lead">这次已完成的，以及后续可以继续做的（按优先级）。</p>
+  <table>
+    <tr><th>#</th><th>需求</th><th>说明</th><th>状态</th></tr>
+    <tr><td>1</td><td>标准 DSL 数据协议</td><td>版本号 + 元数据 + 组件 + 连线，导出导入 JSON</td><td><span class="pill p-green">已完成</span></td></tr>
+    <tr><td>2</td><td>事件-动作编排</td><td>4 种触发器、7 种动作、按顺序执行</td><td><span class="pill p-green">已完成</span></td></tr>
+    <tr><td>3</td><td>schema 驱动表单</td><td>动作参数由配置自动生成</td><td><span class="pill p-green">已完成</span></td></tr>
+    <tr><td>4</td><td>统一运行时</td><td>预览与出码共用动作语义</td><td><span class="pill p-green">已完成</span></td></tr>
+    <tr><td>5</td><td>旧数据兼容</td><td>旧存档 {nodes,links} 自动升级为新格式</td><td><span class="pill p-green">已完成</span></td></tr>
+    <tr><td>6</td><td>条件分支 if/else</td><td>动作里加"如果满足某条件才执行"，可嵌套子动作</td><td><span class="pill p-green">已完成</span></td></tr>
+    <tr><td>7</td><td>多页面管理</td><td>一个项目多个页面，页面间可跳转（goto 动作）</td><td><span class="pill p-green">已完成</span></td></tr>
+    <tr><td>8</td><td>状态变量系统</td><td>记录点击次数等状态，供条件分支判断</td><td><span class="pill p-green">已完成</span></td></tr>
+    <tr><td>9</td><td>AI 出码</td><td>接 AI 接口，按你的命名/注释习惯生成代码</td><td><span class="pill p-blue">可选</span></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">5</span>本次新增：条件分支 + 多页面（v1.3）</h2>
+  <p class="lead">这两项让工具从"按顺序点按钮"升级成"会判断、能跳转"——就像真实 App 那样。</p>
+  <table>
+    <tr><th>新能力</th><th>怎么用</th><th>背后原理</th></tr>
+    <tr><td><b>🔢 状态变量</b></td><td>属性面板"状态变量"区 → ＋添加变量，可改名、设初始值</td><td>一份 <code>{变量名: 值}</code> 表，预览/出码时实时维护</td></tr>
+    <tr><td><b>设置变量动作</b></td><td>动作类型选"设置变量" → 增加/减少/赋值/切换</td><td>点一次按钮，count +1，模拟"计数"</td></tr>
+    <tr><td><b>🔀 条件分支</b></td><td>动作类型选"条件分支" → 填变量名、判断符、比较值 → 在"成立/否则"下各加子动作</td><td>子动作可无限嵌套，执行时按判断结果走不同分支</td></tr>
+    <tr><td><b>📄 多页面</b></td><td>画布上方页面栏 → ＋新增页面、双击改名、✕删除、点击切换</td><td>一个项目 = 页面数组，每页有自己的模块和连线</td></tr>
+    <tr><td><b>跳转动作</b></td><td>动作类型选"跳转页面" → 选目标页面</td><td>预览时切到目标页；生成的代码里同步实现页面切换</td></tr>
+  </table>
+  <div class="card" style="margin-top:14px">
+    <p class="lead" style="margin:0 0 8px"><b>组合起来能做什么（大白话）</b></p>
+    <ul class="clean">
+      <li>做一个"打卡按钮"：点一次 → count 加 1 → 判断"count ≥ 3"？</li>
+      <li>成立 → 弹出"恭喜完成"；否则 → 提示"还差几次"，再点继续累加</li>
+      <li>再加一个"进入详情页"按钮 → 跳到页面2，页面2里也能有自己的交互</li>
+      <li>这些逻辑在"▶ 预览"里能真实跑，点"⚡ 生成代码"也完整带到网页/Android/桌面代码里</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">6</span>怎么用新功能</h2>
+  <div class="card">
+    <ul class="clean">
+      <li>顶部页面栏点"＋"新增页面，点标签切换，双击标签改名</li>
+      <li>点一个模块 → 右侧"状态变量"区可变量；"⚡ 事件与动作编排"配触发器与动作</li>
+      <li>动作里选"设置变量"累加计数，选"条件分支"做如果/否则（分支里还能继续加动作）</li>
+      <li>选"跳转页面"让按钮切到别的页面；点"▶ 预览"像真人一样点击体验，顶部可切预览页面</li>
+      <li>点"⬇ 导出"保存设计文件，别人用"⬆ 导入"就能打开继续编辑</li>
+      <li>"⚡ 生成代码" → 网页代码含多页面 + 变量/条件运行时，打开就能用</li>
+    </ul>
+  </div>
+</section>
+
+<div class="foot">交互设计器 · 升级说明 v1.3 · 单文件，双击 index.html 即用</div>
+</div>
+</body>
+</html>
